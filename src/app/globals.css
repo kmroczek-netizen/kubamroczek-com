@@ -1,0 +1,123 @@
+@import "tailwindcss";
+
+/* Night mode: `dark:` classes apply when <html data-theme="dark">. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* Design tokens. Change a colour here and it updates everywhere. */
+@theme {
+  --color-paper: #f4f4f1;
+  --color-panel: #fbfbf9;
+  --color-grid: #e2e2dc;
+  --color-grid-major: #cfcfc8;
+  --color-ink: #121314;
+  --color-graphite: #5c6064;
+  --color-aluminum: #a9adb1;
+  --color-layout-blue: #1d3bd1;
+  --color-on-blue: #ffffff; /* text on layout-blue fills */
+
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+
+  --text-body: 1.0625rem; /* 17px */
+  --text-body--line-height: 1.6;
+}
+
+/* Night mode colours. Same names as above, so every component switches automatically. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-paper: #0f1012;
+  --color-panel: #16171a;
+  --color-grid: #1d1f23;
+  --color-grid-major: #2d3035;
+  --color-ink: #e9e9e4;
+  --color-graphite: #9ca1a7;
+  --color-aluminum: #5d6268;
+  --color-layout-blue: #7088ff;
+  --color-on-blue: #0f1012;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 56px; /* sticky toolbar height */
+    -webkit-text-size-adjust: 100%;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: clamp(1.0625rem, 0.3vw + 1rem, 1.125rem);
+    line-height: 1.6;
+    font-stretch: 100%;
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection {
+    background: var(--color-layout-blue);
+    color: var(--color-on-blue);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-layout-blue);
+    outline-offset: 2px;
+  }
+}
+
+@utility display {
+  font-family: var(--font-sans);
+  font-weight: 800;
+  font-stretch: 118%;
+  letter-spacing: -0.02em;
+  line-height: 0.95;
+}
+
+/* Small technical labels: mono, uppercase, slight tracking */
+@utility label-mono {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+@utility measure {
+  max-width: 70ch;
+}
+
+/* CSS-only drafting grid: minor every 8px, major every 40px. Hero + footer only. */
+@utility bg-drafting {
+  background-color: var(--color-paper);
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--color-grid-major) 70%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--color-grid-major) 70%, transparent) 1px, transparent 1px),
+    linear-gradient(to right, color-mix(in srgb, var(--color-grid) 60%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--color-grid) 60%, transparent) 1px, transparent 1px);
+  background-size:
+    40px 40px,
+    40px 40px,
+    8px 8px,
+    8px 8px;
+  background-position: -1px -1px;
+}
+
+/* Diagonal hatch used by the missing-image placeholder */
+@utility bg-hatch {
+  background-color: var(--color-panel);
+  background-image: repeating-linear-gradient(
+    135deg,
+    var(--color-grid-major) 0 1px,
+    transparent 1px 10px
+  );
+}
+
+/* Let vertical swipes scroll the page over the 3D canvas; horizontal drags rotate. */
+.drone-canvas canvas {
+  touch-action: pan-y !important;
+}
+.drone-canvas[data-zoom="true"] canvas {
+  touch-action: none !important;
+}
