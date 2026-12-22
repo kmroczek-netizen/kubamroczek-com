@@ -5,12 +5,16 @@ import { AnimatePresence, motion } from "motion/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { SiteImage } from "@/content/site";
 import { ImageWithFallback } from "./ImageWithFallback";
+import { VideoPlayer } from "./VideoPlayer";
 import { CropMarks } from "./CropMarks";
 import { ArrowLeftIcon, ArrowRightIcon, CloseIcon } from "./Icons";
 import { useFocusTrap } from "./useFocusTrap";
 
 type Item = SiteImage & { exists: boolean };
-type Section = { title: string; note?: string; images: Item[] };
+type Section = { title: string; note?: string; shape?: "tall" | "square"; images: Item[] };
+
+/** Only real photos open in the lightbox. Videos play in place. */
+const lightboxOrder = (images: Item[]) => images.map((im, idx) => (im.exists && !im.video ? idx : -1)).filter((x) => x >= 0);
 
 /** Alternates a two-up row and a full-width image. Click opens the lightbox. */
 export function Gallery({ images, figStart }: { images: Item[]; figStart: number }) {
@@ -28,38 +32,23 @@ export function Gallery({ images, figStart }: { images: Item[]; figStart: number
     }
     two = !two;
   }
-  // only real photos open in the lightbox
-  const viewable = images.map((im, idx) => (im.exists ? idx : -1)).filter((x) => x >= 0);
+  const viewable = lightboxOrder(images);
 
   return (
     <>
       <div className="space-y-8">
         {rows.map((row) => (
           <div key={row.join("-")} className={`grid gap-8 ${row.length === 2 ? "md:grid-cols-2" : ""}`}>
-            {row.map((idx) => {
-              const im = images[idx];
-              return (
-                <figure key={im.src}>
-                  <button
-                    type="button"
-                    disabled={!im.exists}
-                    onClick={() => setOpen(idx)}
-                    className="group relative block w-full p-2 text-left enabled:cursor-zoom-in"
-                    aria-label={im.exists ? `Open image: ${im.alt}` : undefined}
-                  >
-                    <CropMarks />
-                    <span className={`relative block overflow-hidden ${im.fit === "contain" ? "bg-white" : "bg-panel"} ${row.length === 2 ? "aspect-[4/3]" : "aspect-[16/9]"}`}>
-                      <ImageWithFallback src={im.src} alt={im.alt} exists={im.exists} position={im.position} fit={im.fit} sizes={row.length === 2 ? "(min-width: 1280px) 900px, (min-width: 768px) 70vw, 150vw" : "(min-width: 1280px) 1600px, 130vw"} />
-                    </span>
-                  </button>
-                  <figcaption className="label-mono mt-2 px-2 text-graphite">
-                    <span className="text-ink">FIG. {figStart + idx}</span>
-                    <span className="whitespace-pre">{"  "}</span>
-                    <span className="normal-case tracking-normal">{im.caption || im.alt}</span>
-                  </figcaption>
-                </figure>
-              );
-            })}
+            {row.map((idx) => (
+              <Cell
+                key={images[idx].src}
+                im={images[idx]}
+                fig={figStart + idx}
+                aspect={row.length === 2 ? "aspect-[4/3]" : "aspect-[16/9]"}
+                sizes={row.length === 2 ? "(min-width: 1280px) 900px, (min-width: 768px) 70vw, 150vw" : "(min-width: 1280px) 1600px, 130vw"}
+                onOpen={() => setOpen(idx)}
+              />
+            ))}
           </div>
         ))}
       </div>
@@ -68,22 +57,31 @@ export function Gallery({ images, figStart }: { images: Item[]; figStart: number
   );
 }
 
-/** One clickable photo cell with crop marks and a FIG. caption. */
+/** One clickable photo (or a video that plays in place) with crop marks and a FIG. caption. */
 function Cell({ im, fig, aspect, sizes, onOpen }: { im: Item; fig: number; aspect: string; sizes: string; onOpen: () => void }) {
   return (
     <figure>
-      <button
-        type="button"
-        disabled={!im.exists}
-        onClick={onOpen}
-        className="group relative block w-full p-2 text-left enabled:cursor-zoom-in"
-        aria-label={im.exists ? `Open image: ${im.alt}` : undefined}
-      >
-        <CropMarks />
-        <span className={`relative block overflow-hidden ${im.fit === "contain" ? "bg-white" : "bg-panel"} ${aspect}`}>
-          <ImageWithFallback src={im.src} alt={im.alt} exists={im.exists} position={im.position} fit={im.fit} sizes={sizes} />
-        </span>
-      </button>
+      {im.video && im.exists ? (
+        <div className="relative p-2">
+          <CropMarks />
+          <div className={`relative overflow-hidden bg-panel ${aspect}`}>
+            <VideoPlayer src={im.video} poster={im.src} label={im.alt} fit={im.fit} />
+          </div>
+        </div>
+      ) : (
+        <button
+          type="button"
+          disabled={!im.exists}
+          onClick={onOpen}
+          className="group relative block w-full p-2 text-left enabled:cursor-zoom-in"
+          aria-label={im.exists ? `Open image: ${im.alt}` : undefined}
+        >
+          <CropMarks />
+          <span className={`relative block overflow-hidden ${im.fit === "contain" ? "bg-white" : "bg-panel"} ${aspect}`}>
+            <ImageWithFallback src={im.src} alt={im.alt} exists={im.exists} position={im.position} fit={im.fit} sizes={sizes} />
+          </span>
+        </button>
+      )}
       <figcaption className="label-mono mt-2 px-2 text-graphite">
         <span className="text-ink">FIG. {fig}</span>
         <span className="whitespace-pre">{"  "}</span>
@@ -97,7 +95,7 @@ function Cell({ im, fig, aspect, sizes, onOpen }: { im: Item; fig: number; aspec
 export function SectionedGallery({ sections, figStart }: { sections: Section[]; figStart: number }) {
   const [open, setOpen] = useState<number | null>(null);
   const images = sections.flatMap((s) => s.images);
-  const viewable = images.map((im, idx) => (im.exists ? idx : -1)).filter((x) => x >= 0);
+  const viewable = lightboxOrder(images);
   let idx = 0;
   return (
     <>
@@ -114,7 +112,7 @@ export function SectionedGallery({ sections, figStart }: { sections: Section[]; 
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {sec.images.map((im) => {
                 const i = idx++;
-                return <Cell key={im.src} im={im} fig={figStart + i} aspect="aspect-[3/4]" sizes="(min-width: 1280px) 420px, (min-width: 1024px) 34vw, (min-width: 640px) 50vw, 100vw" onOpen={() => setOpen(i)} />;
+                return <Cell key={im.src} im={im} fig={figStart + i} aspect={sec.shape === "square" ? "aspect-square" : "aspect-[3/4]"} sizes="(min-width: 1280px) 420px, (min-width: 1024px) 34vw, (min-width: 640px) 50vw, 100vw" onOpen={() => setOpen(i)} />;
               })}
             </div>
           </section>

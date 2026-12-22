@@ -50,7 +50,7 @@ export function ProjectSheet({ project, variant, fig }: Props) {
         {flagship ? (
           <div className="grid md:grid-cols-12">
             <div className="p-3 md:col-span-7 md:border-r md:border-grid-major">
-              <FigureFrame image={project.cover} fig={fig} caption={project.title} sizes="(min-width: 1280px) 900px, (min-width: 768px) 75vw, 130vw" aspect="aspect-[4/3]" priority={false} />
+              <FigureFrame image={project.cover} fig={fig} caption={project.title} sizes="(min-width: 1280px) 900px, (min-width: 768px) 75vw, 130vw" aspect={project.demo ? "aspect-[9/10]" : "aspect-[4/3]" /* projects with a demo have tall covers */} priority={false} />
             </div>
             <div className="md:col-span-5">{info}</div>
           </div>

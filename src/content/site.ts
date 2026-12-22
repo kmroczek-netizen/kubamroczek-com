@@ -18,6 +18,7 @@ export type SiteImage = {
   caption?: string; // optional caption shown under the image
   position?: string; // which part stays in view when cropped, e.g. "70% center" (left/right %, up/down %)
   fit?: "cover" | "contain"; // "contain" shows the whole image with no cropping (good for CAD renders)
+  video?: string; // path inside /public, e.g. "/videos/blob-demo.mp4". Turns this into a video; `src` is the still shown before play
 };
 
 export type Spec = { label: string; value: string };
@@ -39,6 +40,7 @@ export type Project = {
     result?: string; // "Result"
   };
   cover: SiteImage; // the main photo
+  demo?: SiteImage; // optional video shown next to the cover on the project page (needs `video`; use a tall cover)
   gallery?: SiteImage[]; // extra photos on the detail page
   // Optional: group photos under small headings instead of one gallery.
   // Use this OR `gallery`. Tall (portrait) photos look best here.
@@ -49,6 +51,7 @@ export type Project = {
 export type GallerySection = {
   title: string;
   note?: string; // optional one-liner under the heading
+  shape?: "tall" | "square"; // shape of each frame (default "tall")
   images: SiteImage[];
 };
 
@@ -231,6 +234,75 @@ export const droneModel = {
 /* ------------------------------------------------------------------ */
 
 export const projects: Project[] = [
+  {
+    slug: "blob-card-dealer",
+    partNo: "KM-004",
+    title: "Blob the Card Dealer",
+    hook: "An automatic card dealer. Pick a deal on the touchscreen and Blob spins around the table, shooting out cards.",
+    status: "BUILT + DEALING",
+    date: "Fall 2026",
+    role: "**__Mechanical team lead__** on a 7-person ME/EE build for Theta Tau. CAD, 3D printing, and assembly.",
+    tools: ["Onshape", "3D printing", "Gear design", "Arduino Uno"],
+    specs: [
+      { label: "Controller", value: "Arduino Uno, runs the dealing logic" },
+      { label: "Interface", value: "TFT LCD touchscreen to set up and start a deal" },
+      { label: "Rotation", value: "Stepper motor driving a pinion around a fixed ring gear" },
+      { label: "Card shooter", value: "DC gearmotor with a rubber-ringed feed roller" },
+      { label: "Structure", value: "3D printed base, turntable, legs, and card box" },
+    ],
+    story: {
+      build:
+        "Blob had one job: deal cards so nobody at the table has to. It started as two designs in CAD, one with an open card tray and one with a closed box, and the closed box won. The base is a 3D printed plate with a ring gear built into it. A stepper motor rides on the turntable and drives a small pinion around that ring, so the whole top half spins on a shaft and bearing. Up top, a DC gearmotor turns a roller wrapped in rubber rings that grabs a card and shoots it out the front slot. An Arduino Uno runs the dealing logic, and a touchscreen on the front lets you set up the deal and start it.",
+      wrong:
+        "Spinning a machine full of wires means the cords want to wrap around it. Two fixes came up: a slip ring, or turning almost a full circle and then rotating back. Cord wrapping is still on the list of limitations, along with gear noise, a card box that's tight to reach into, and a shooter that isn't perfectly consistent. The next version would get greased gears, cords routed closer to the center, a larger case, and a better motor and shooter.",
+      result: "It works. Tap Deal and Blob turns from spot to spot, shooting cards out to each one.",
+    },
+    cover: {
+      src: "/images/blob-01.jpg",
+      alt: "Blob, a pink 3D printed card dealer with a loaded deck and a touchscreen showing Deal and Settings buttons",
+      position: "center top",
+    },
+    demo: {
+      src: "/images/blob-demo-poster.jpg",
+      video: "/videos/blob-demo.mp4",
+      alt: "Blob turning on its base and dealing cards across a table",
+      caption: "Demo: Blob dealing a round",
+    },
+    gallerySections: [
+      {
+        title: "Design",
+        shape: "square",
+        images: [
+          { src: "/images/blob-cad-01.jpg", alt: "Design A, with an open card tray", fit: "contain" },
+          { src: "/images/blob-cad-02.jpg", alt: "Design B, with a closed card box. This is the one that got built", fit: "contain" },
+          { src: "/images/blob-cad-motion-poster.jpg", video: "/videos/blob-cad-motion.mp4", alt: "CAD motion study of the gear drive" },
+        ],
+      },
+      {
+        title: "Base and gear drive",
+        images: [
+          { src: "/images/blob-02.jpg", alt: "3D printed base with its ring gear and pinion", position: "center 45%" },
+          { src: "/images/blob-03.jpg", alt: "Center shaft and bearing mounted in the base" },
+          { src: "/images/blob-04.jpg", alt: "Turntable with its legs and stepper motor" },
+        ],
+      },
+      {
+        title: "Card shooter and electronics",
+        images: [
+          { src: "/images/blob-printing-poster.jpg", video: "/videos/blob-printing.mp4", alt: "Printing the card holder" },
+          { src: "/images/blob-05.jpg", alt: "Feed roller with rubber rings on its DC gearmotor" },
+          { src: "/images/blob-06.jpg", alt: "Motor driver boards in their printed stand" },
+        ],
+      },
+      {
+        title: "Coming together",
+        images: [
+          { src: "/images/blob-07.jpg", alt: "Wiring laid out on the bench" },
+          { src: "/images/blob-08.jpg", alt: "First full assembly, held together with tape" },
+        ],
+      },
+    ],
+  },
   {
     slug: "fpv-drone",
     showModel: true,
@@ -466,7 +538,7 @@ export const footer = {
 /* ------------------------------------------------------------------ */
 
 export const sections = {
-  projects: { id: "projects", index: "02", label: "BUILDS", heading: "Things I've built", dimension: "3 BUILDS" },
+  projects: { id: "projects", index: "02", label: "BUILDS", heading: "Things I've built", dimension: "4 BUILDS" },
   about: { id: "about", index: "03", label: "ABOUT", dimension: "1 PERSON" },
   resume: { id: "resume", index: "04", label: "RESUME", heading: "Experience", dimension: "3 INTERNSHIPS" },
   contact: { id: "contact", index: "05", label: "CONTACT", dimension: "" },

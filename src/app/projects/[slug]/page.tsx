@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { projects, site, type Spec } from "@/content/site";
+import { projects, site, type SiteImage, type Spec } from "@/content/site";
 import { publicFileExists } from "@/lib/assets";
 import { Container } from "@/components/Container";
 import { DataTable } from "@/components/DataTable";
@@ -9,6 +9,7 @@ import { DimensionLine } from "@/components/DimensionLine";
 import { FigureFrame } from "@/components/FigureFrame";
 import { Gallery, SectionedGallery } from "@/components/Gallery";
 import { InspectBlock } from "@/components/InspectBlock";
+import { RichText } from "@/components/RichText";
 import { StatusTag } from "@/components/ProjectSheet";
 import { TitleBlock } from "@/components/TitleBlock";
 import { Button } from "@/components/Button";
@@ -31,12 +32,16 @@ export async function generateMetadata({ params }: PageProps<"/projects/[slug]">
   };
 }
 
+/** Marks whether the files exist, so a missing one shows the placeholder instead of breaking. */
+const withExists = (images: SiteImage[]) =>
+  images.filter((g) => g.src).map((g) => ({ ...g, exists: publicFileExists(g.src) && (!g.video || publicFileExists(g.video)) }));
+
 function Story({ heading, text }: { heading: string; text?: string }) {
   if (!text) return null;
   return (
     <section className="grid gap-4 border-t border-ink pt-8 md:grid-cols-12">
       <h2 className="label-mono text-graphite md:col-span-3">{heading}</h2>
-      <p className="measure text-lg leading-relaxed md:col-span-9">{text}</p>
+      <p className="measure text-lg leading-relaxed md:col-span-9"><RichText text={text} /></p>
     </section>
   );
 }
@@ -47,12 +52,12 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
   if (index < 0) notFound();
   const p = projects[index];
   const next = projects[(index + 1) % projects.length];
-  const gallery = (p.gallery ?? []).filter((g) => g.src).map((g) => ({ ...g, exists: publicFileExists(g.src) }));
+  const gallery = withExists(p.gallery ?? []);
   const sections = (p.gallerySections ?? [])
-    .map((sec) => ({ ...sec, images: sec.images.filter((g) => g.src).map((g) => ({ ...g, exists: publicFileExists(g.src) })) }))
+    .map((sec) => ({ ...sec, images: withExists(sec.images) }))
     .filter((sec) => sec.images.length > 0);
-  // FIG. 1 = cover, FIG. 2 = 3D model (drone only), gallery continues from there
-  const galleryFig = p.showModel ? 3 : 2;
+  // FIG. 1 = cover, then the demo video and 3D model if the project has them, then the gallery
+  const galleryFig = 2 + (p.demo ? 1 : 0) + (p.showModel ? 1 : 0);
 
   return (
     <article className="py-12 md:py-16">
@@ -88,7 +93,14 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
 
         <DimensionLine className="my-12" label={p.partNo} />
 
-        <FigureFrame image={p.cover} fig={1} caption={p.cover.caption ?? p.title} sizes="(min-width: 1280px) 1600px, 130vw" aspect="aspect-[16/9]" priority />
+        {p.demo ? (
+          <div className="grid gap-8 md:grid-cols-2">
+            <FigureFrame image={p.cover} fig={1} caption={p.cover.caption ?? p.title} sizes="(min-width: 1280px) 640px, (min-width: 768px) 50vw, 100vw" aspect="aspect-[3/4]" priority />
+            <FigureFrame image={p.demo} fig={2} sizes="(min-width: 1280px) 640px, (min-width: 768px) 50vw, 100vw" aspect="aspect-[3/4]" />
+          </div>
+        ) : (
+          <FigureFrame image={p.cover} fig={1} caption={p.cover.caption ?? p.title} sizes="(min-width: 1280px) 1600px, 130vw" aspect="aspect-[16/9]" priority />
+        )}
 
         <div className="mt-20 space-y-20 md:mt-24 md:space-y-24">
           {p.specs && p.specs.length > 0 && (

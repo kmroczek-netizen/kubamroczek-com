@@ -51,7 +51,7 @@ if (!only || only === "home") {
 }
 
 if (!only || only === "projects") {
-  for (const slug of ["fpv-drone", "e-bike", "cnc-parts"]) {
+  for (const slug of ["fpv-drone", "e-bike", "blob-card-dealer", "cnc-parts"]) {
     for (const [w, h] of [[375, 812], [1280, 800]]) {
       const { ctx, p } = await page(w, h);
       await p.goto(`${BASE}/projects/${slug}`, { waitUntil: "networkidle" });

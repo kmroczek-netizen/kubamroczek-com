@@ -18,6 +18,14 @@ export function Builds() {
         {rest.map((p, i) => {
           // staggered pair: 7 cols then 5 cols pushed down; repeats for more projects
           const wide = i % 2 === 0;
+          // a project left over without a partner gets a full-width sheet instead of a gap
+          if (wide && i === rest.length - 1) {
+            return (
+              <div key={p.slug} className="md:col-span-12">
+                <ProjectSheet project={p} variant="flagship" fig={i + 2} />
+              </div>
+            );
+          }
           return (
             <div key={p.slug} className={wide ? "md:col-span-7" : "md:col-span-5 md:mt-24"}>
               <ProjectSheet project={p} variant={wide ? "wide" : "narrow"} fig={i + 2} />

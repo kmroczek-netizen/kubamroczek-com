@@ -25,7 +25,8 @@ Open `src/content/site.ts` and edit the strings. Sections are labelled with comm
 (Site / SEO, Hero, Projects, About, Resume, Contact). A few tips:
 
 - Leave a field as `""` (empty) to hide it. For example, `status: ""` hides the status tag.
-- In the About paragraphs, `**word**` makes a word bold.
+- In the About paragraphs, a project's `role`, and its write-up (`build`, `wrong`, `result`),
+  `**word**` makes a word bold and `__word__` underlines it.
 - Don't use em dashes. Use a period, comma, colon, or "to".
 
 ## Swap or add a photo
@@ -61,6 +62,17 @@ public/images/cnc-07.jpg        cross-drilled cups (Batch runs)
 public/images/cnc-08.jpg        split clamp on the table (Split clamp)
 public/images/cnc-09.jpg        split clamp in hand (Split clamp)
 public/images/cnc-10.jpg        milled block (Milled parts)
+public/images/blob-01.jpg       finished Blob with the touchscreen on (cover)
+public/images/blob-cad-01.jpg   Design A CAD (Design)
+public/images/blob-cad-02.jpg   Design B CAD (Design)
+public/images/blob-02.jpg       ring gear and pinion (Base and gear drive)
+public/images/blob-03.jpg       shaft and bearing (Base and gear drive)
+public/images/blob-04.jpg       turntable and stepper (Base and gear drive)
+public/images/blob-05.jpg       feed roller and motor (Card shooter and electronics)
+public/images/blob-06.jpg       driver boards in their stand (Card shooter and electronics)
+public/images/blob-07.jpg       bench wiring (Coming together)
+public/images/blob-08.jpg       first full assembly (Coming together)
+public/images/blob-*-poster.jpg stills shown before each Blob video plays
 public/images/about-nyc.jpg     you on the Brooklyn Bridge
 public/images/headshot.jpg      headshot (shown round in Contact)
 ```
@@ -68,18 +80,30 @@ public/images/headshot.jpg      headshot (shown round in Contact)
 Missing-photo checks happen at build time, so after adding photos restart `npm run dev`
 (or redeploy) to see them.
 
+## Add a video
+
+Videos live in `public/videos/`. In `site.ts`, take any gallery photo and add
+`video: "/videos/your-file.mp4"` to it. Its `src` becomes the still people see before
+they press play. Videos have no autoplay, start muted, and only download when played.
+
+- Use **MP4 (H.264)**, not the `.MOV` straight off an iPhone, which many browsers can't
+  play. Keep each one under about 10 MB.
+- Check what's in the background first: faces, names, open browser tabs.
+- To put a video beside the main photo at the top of a project page, use `demo` (see the
+  Blob project). It works best with a tall cover photo.
+
 ## Add a project
 
 To group a project's photos under small headings (like the CNC page), use
 `gallerySections` instead of `gallery`: each section has a `title`, an optional `note`,
-and its own `images`. `galleryNote` adds a line above the whole gallery.
+and its own `images`. Add `shape: "square"` to a section for square frames (good for CAD). `galleryNote` adds a line above the whole gallery.
 
 Copy one of the objects in the `projects` array in `site.ts`, paste it at the end, and
 change it. Give it a new `slug` (lowercase, dashes, e.g. `"robot-arm"`) and `partNo`
-(e.g. `"KM-004"`). Its page at `/projects/robot-arm` is created automatically, and the
+(e.g. `"KM-005"`). Its page at `/projects/robot-arm` is created automatically, and the
 "Next build" links loop through every project in order. On the home page, the first
-project is the big flagship sheet; the rest alternate wide and narrow in a staggered pair.
-Update `sections.projects.dimension` (e.g. `"4 BUILDS"`) too.
+project is the big flagship sheet; the rest alternate wide and narrow in a staggered pair, and a last one with no partner gets a full-width sheet.
+Update `sections.projects.dimension` (e.g. `"5 BUILDS"`) too.
 
 ## Replace the resume PDF
 
